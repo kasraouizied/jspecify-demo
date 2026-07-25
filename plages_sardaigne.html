@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plage du jour">
+<meta name="theme-color" content="#0a6ea3">
+<title>Plage du jour · Open-Meteo + Windy · Sardaigne 2026</title>
+<style>
+  :root{--sea:#0a6ea3;--sea2:#1899c4;--sun:#e8853a;--sand:#f7f2e6;--ink:#12222c;--grey:#5b6b76;
+    --line:#e2dccc;--card:#fff;--green:#1f9d63;--amber:#e0952b;--red:#d64b4b;--bg:#eef4f7;--windy:#5b2a86}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4;padding-bottom:40px}
+  header{background:linear-gradient(135deg,var(--sea),var(--sea2));color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:19px}
+  header .date{font-size:13px;opacity:.95;margin-top:2px}
+  header .base{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+  .wrap{max-width:640px;margin:0 auto;padding:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:0;background:#fff;color:var(--grey);padding:8px 11px;font-size:13px;font-weight:600}
+  .seg button.on{background:var(--sea);color:#fff}
+  .seg.day button.on{background:var(--sun)}
+  .seg.sort button.on{background:var(--windy)}
+  .chk{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:13px;font-weight:600;color:var(--grey)}
+  .chk input{width:18px;height:18px;accent-color:var(--sea)}
+  .keyin{flex:1;min-width:150px;border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:13px}
+  .refresh{margin-left:auto;background:var(--sun);color:#fff;border:0;border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px}
+  .status{font-size:12px;color:var(--grey);margin:2px 0}
+  .rankfor{font-size:12.5px;color:var(--sea);font-weight:700;margin:2px 0 8px}
+  .banner{background:#fce8e8;border:1px solid var(--red);color:#8a2a2a;border-radius:12px;padding:10px 12px;font-size:12.5px;margin:6px 0}
+  .hero-title{font-size:13px;font-weight:800;color:var(--sun);text-transform:uppercase;letter-spacing:.5px;margin:14px 2px 6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px;box-shadow:0 1px 4px rgba(0,0,0,.05);position:relative;overflow:hidden}
+  .card.top{border-color:var(--sea);box-shadow:0 3px 14px rgba(10,110,163,.16)}
+  .card.done{opacity:.55}
+  .rank{position:absolute;top:0;right:0;background:var(--sea);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-bottom-left-radius:12px}
+  .card.top .rank{background:var(--sun)}
+  .cname{font-size:16px;font-weight:800;margin:0 60px 1px 0}
+  .czone{font-size:12px;color:var(--grey);margin-bottom:8px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 4px}
+  .bsrc,.cons{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:20px;color:#fff}
+  .b-green{background:var(--green)}.b-amber{background:var(--amber)}.b-red{background:var(--red)}.b-grey{background:var(--grey)}
+  .metrics{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;font-size:12.5px}
+  .metric{background:var(--sand);border-radius:9px;padding:5px 9px;color:var(--ink);font-weight:600}
+  .fc3{display:flex;gap:6px;margin:9px 0 4px}
+  .fcd{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 3px;background:#fafbfc}
+  .fcd .d{font-weight:800;color:var(--ink);font-size:11px;text-transform:capitalize}
+  .fcd.sel{border-color:var(--sun);background:#fff6ee}
+  .dd{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;color:var(--grey);margin-top:3px}
+  .dd .dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+  .dot.b-green{background:var(--green)}.dot.b-amber{background:var(--amber)}.dot.b-red{background:var(--red)}.dot.b-grey{background:var(--grey)}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+  .chip{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#eef1f3;color:var(--grey)}
+  .chip.acc{background:#e5f5ec;color:#157a4a}.chip.acc2{background:#fdf0e2;color:#b56a1c}.chip.acc3{background:#fce8e8;color:#b23a3a}.chip.far{background:#eae6f7;color:#6a4fb0}
+  .rlink{color:var(--sea);text-decoration:underline;font-weight:700}
+  .note{font-size:12.5px;color:var(--grey);margin:6px 0 2px}
+  .resto{font-size:12.5px;margin:4px 0}
+  .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{flex:1;min-width:110px;text-align:center;text-decoration:none;font-weight:700;font-size:13px;padding:9px;border-radius:11px;border:1px solid var(--line);color:var(--ink);background:#fff}
+  .btn.map{background:var(--sea);color:#fff;border-color:var(--sea)}
+  .btn.windy{background:var(--windy);color:#fff;border-color:var(--windy)}
+  .btn.done.is{background:var(--green);color:#fff;border-color:var(--green)}
+  details.prog{margin:9px 0 0;padding:9px 11px;background:#f7fafb;border:1px solid var(--line);border-radius:12px}
+  details.prog summary{color:var(--sun);font-size:12.5px;font-weight:700;cursor:pointer}
+  .planbox{margin:8px 0 4px}
+  .pl{display:flex;gap:8px;margin:0 0 4px;font-size:12.5px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .pl .per{flex:0 0 64px;font-weight:800;color:var(--sea)}
+  .pinfo{font-size:12.5px;margin:6px 0;color:var(--ink)}
+  .pinfo.budget{background:#fff3e6;border-radius:8px;padding:7px 9px}
+  .pinfo .tot{color:var(--sun);font-weight:800}
+  details.help{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px}
+  details.help summary{font-weight:700;color:var(--sea);cursor:pointer}
+  details.help p{color:var(--grey);margin:8px 0 0}
+  .empty{text-align:center;color:var(--grey);padding:30px 10px}
+  .foot{text-align:center;font-size:11px;color:var(--grey);margin-top:18px;padding:0 16px}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏖️ Plage du jour · 2 sources</h1>
+  <div class="date" id="today">—</div>
+  <span class="base" id="baseLabel">—</span>
+</header>
+<div class="wrap">
+  <div class="controls">
+    <div class="seg" id="baseSeg">
+      <button data-base="auto" class="on">Auto</button><button data-base="N">Nord</button>
+      <button data-base="S">Sud</button><button data-base="all">Toutes</button>
+    </div>
+    <div class="seg day" id="daySeg">
+      <button data-day="0" class="on">Auj.</button><button data-day="1">Demain</button><button data-day="2">Après-dem.</button>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="seg sort" id="sortSeg">
+      <button data-sort="safe" class="on">Tri prudent</button><button data-sort="om">Tri OM</button><button data-sort="wy">Tri Windy</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="fWave" checked> Houle Windy</label>
+  </div>
+  <div class="controls">
+    <label class="chk"><input type="checkbox" id="fAcc"> PMR facile</label>
+    <label class="chk"><input type="checkbox" id="fFar"> Éviter longues routes</label>
+    <label class="chk"><input type="checkbox" id="fDone" checked> Masquer déjà faites</label>
+  </div>
+  <div class="controls">
+    <input id="wkey" class="keyin" placeholder="Clé Windy (Point Forecast)">
+    <button class="refresh" id="savekey" style="margin-left:0">Clé</button>
+    <button class="refresh" id="refresh">Actualiser</button>
+  </div>
+  <div class="controls">
+    <button class="refresh" id="geoBtn" style="margin-left:0;background:var(--sea)">📍 Ma position GPS</button>
+    <span class="status" id="geoStatus" style="align-self:center;margin:0">📍 Position GPS non activée · tri par calme</span>
+  </div>
+  <div class="status" id="status">Chargement…</div>
+  <div class="rankfor" id="rankfor"></div>
+  <div id="banner" class="banner" style="display:none"></div>
+  <div id="heroWrap"></div>
+  <div class="hero-title" id="restTitle" style="display:none">Autres plages, classées</div>
+  <div id="list"></div>
+  <details class="help">
+    <summary>Comment lire les 2 sources ?</summary>
+    <p>Chaque plage montre le score <b>Open-Meteo (OM)</b> et <b>Windy</b>, plus un badge de concordance :
+    <b>✓ Sources d'accord</b> (même verdict → confiance haute), <b>≈ Proche</b> (1 cran d'écart), <b>⚠ Désaccord</b> (vérifie la carte Windy).
+    Score = mer plate (vent offshore selon l'orientation) + vent faible + houle faible. <b>Tri prudent</b> = classe par le plus pessimiste des deux (une plage n'est en tête que si les DEUX la disent calme).</p>
+  </details>
+  <div class="foot">Open-Meteo (gratuit) + Windy Point Forecast (iconEu + gfsWave) · Ton planning Sardaigne 2026.<br>Nord ≤ 3/8 · Sud ≥ 4/8 · « Partager → Ajouter à l'écran d'accueil ».</div>
+</div>
+<script>
+const NORTH_ORIG="Paduledda, Trinita d'Agultu e Vignola OT, Italia";
+const SOUTH_ORIG="Via Leonardo da Vinci 118, 09045 Quartu Sant'Elena CA, Italia";
+const BEACHES = [
+ {id:'marinedda',nom:'La Marinedda',zone:'Isola Rossa',base:'N',lat:41.014,lon:8.869,facing:350,acc:'facile',elo:'proche',jour:'J1/J6',resto:'Il Sagittario / La Torre (Isola Rossa)',note:'Passerelles, sable tassé, à 5 min de la base.'},
+ {id:'principe',nom:'Spiaggia del Principe / Capriccioli',zone:'Costa Smeralda',base:'N',lat:41.110,lon:9.540,facing:110,acc:'moyen',elo:'loin',jour:'J2',resto:'Pizzeria à Arzachena',note:'Eau émeraude mythique. Capriccioli plus accessible.'},
+ {id:'vignola',nom:'Vignola Mare',zone:'Aglientu',base:'N',lat:41.126,lon:9.045,facing:355,acc:'facile',elo:'proche',jour:'J3',resto:'Snack de plage / maison',note:'Baie en croissant, structures accessibles.'},
+ {id:'maddalena',nom:'Archipel de La Maddalena',zone:'Palau (bateau)',base:'N',lat:41.220,lon:9.400,facing:0,acc:'bateau',elo:'moyen',jour:'J4',boat:true,resto:'Repas à bord / Palau',note:'Excursion motonave — dépend de la mer au large.'},
+ {id:'pelosa',nom:'La Pelosa',zone:'Stintino',base:'N',lat:40.941,lon:8.207,facing:315,acc:'moyen',elo:'loin',jour:'J5',resto:'Pizzeria Stintino',note:'Réservation + contribution. Sensible au vent d\'O/NO.'},
+ {id:'portopollo',nom:'Porto Pollo / Porto Puddu',zone:'Palau',base:'N',lat:41.181,lon:9.318,facing:270,acc:'facile',elo:'moyen',jour:'J7',doubleface:true,resto:'Coccodrillus (Trinità)',note:'Double plage : toujours un côté abrité, quel que soit le vent.'},
+ {id:'renabianca',nom:'Rena Bianca / Capo Testa',zone:'Santa Teresa',base:'N',lat:41.242,lon:9.190,facing:0,acc:'moyen',elo:'moyen',jour:'J8',resto:'Azzurra / Pappa e Ciccia',note:'Sedia JOB, passerelles (réserver). Exposée au vent de N.'},
+ {id:'brandinchi',nom:'Cala Brandinchi ("Petit Tahiti")',zone:'San Teodoro',base:'N',lat:40.815,lon:9.665,facing:60,acc:'moyen',elo:'loin',jour:'J9',resto:'Pizzeria San Teodoro',note:'Eau très peu profonde. ~1h45 de route, ticket été.'},
+ {id:'lijunchi',nom:'Li Junchi',zone:'Badesi',base:'N',lat:40.966,lon:8.855,facing:335,acc:'facile',elo:'proche',jour:'J10',resto:'La Vista / Isola Rossa',note:'Longue plage dorée, large et facile.'},
+ {id:'poetto',nom:'Il Poetto',zone:'Cagliari / Quartu',base:'S',lat:39.205,lon:9.180,facing:150,acc:'facile',elo:'proche',jour:'J11/12/14/19/23',resto:'La Marinella / Da Tore',note:'La mieux équipée PMR (JOB, passerelles). Abritée du Mistral.'},
+ {id:'portogiunco',nom:'Porto Giunco / Simius',zone:'Villasimius',base:'S',lat:39.108,lon:9.535,facing:120,acc:'moyen',elo:'moyen',jour:'J13',resto:'La Vela / Stella Marina',note:'Turquoise + lagune aux flamants. JOB signalé (saisonnier).'},
+ {id:'maripintau',nom:'Mari Pintau',zone:'Quartu',base:'S',lat:39.164,lon:9.278,facing:135,acc:'difficile',elo:'proche',jour:'J15',resto:'Poetto au retour',note:'"Mer peinte", galets. Voisine Geremeas (sable) plus facile.'},
+ {id:'geremeas',nom:'Geremeas',zone:'Quartu',base:'S',lat:39.160,lon:9.350,facing:170,acc:'facile',elo:'proche',jour:'J15',resto:'Poetto',note:'Sable, plat — alternative facile à Mari Pintau.'},
+ {id:'calapira',nom:'Cala Pira / Costa Rei',zone:'Castiadas',base:'S',lat:39.185,lon:9.518,facing:110,acc:'moyen',elo:'moyen',jour:'J16',resto:"L'Ottagono (Poetto)",note:'Crique dorée + pinède. Cala Sinzias voisine = passerelle.'},
+ {id:'nora',nom:'Plage de Nora',zone:'Pula',base:'S',lat:38.985,lon:9.017,facing:200,acc:'moyen',elo:'moyen',jour:'J17',resto:'Pizzeria Pula',note:'À côté du site archéo. Services handicap signalés.'},
+ {id:'sugiudeu',nom:'Su Giudeu / Cala Cipolla',zone:'Chia',base:'S',lat:38.888,lon:8.895,facing:195,acc:'moyen',elo:'loin',jour:'J18',resto:'Kiosque Chia',note:'Dunes, lagune, îlot à gué. Grand parking.'},
+ {id:'tuerredda',nom:'Tuerredda',zone:'Teulada',base:'S',lat:38.874,lon:8.760,facing:200,acc:'moyen',elo:'loin',jour:'J20',resto:'Kiosque Tuerredda',note:"Parmi les plus belles d'Italie. Arriver tôt (parking)."},
+ {id:'molentis',nom:'Punta Molentis / Cala Caterina',zone:'Villasimius',base:'S',lat:39.110,lon:9.550,facing:130,acc:'difficile',elo:'moyen',jour:'J21',resto:'La Vela / Spiaggia del Riso',note:'Quota + ~200 m marche. Cala Caterina plus facile.'},
+ {id:'solanas',nom:'Solanas (Vanity Beach)',zone:'Sinnai',base:'S',lat:39.140,lon:9.410,facing:160,acc:'facile',elo:'moyen',jour:'J22',resto:'Arkè (Quartu)',note:'Lido accessible : parking PMR, passerelles, fauteuil JOB.'},
+ {id:'pittulongu',nom:'Pittulongu',zone:'Olbia',base:'S',lat:40.955,lon:9.573,facing:90,acc:'facile',elo:'loin',jour:'J23',resto:'En route vers l\'aéroport',note:'Dernière baignade possible près d\'Olbia le jour du départ.'},
+];
+const PROG = {"marinedda": {"jour": "J6 — Mardi 28 juillet 2026", "plan": [["Matin", "Journee douce : baignade a la Marinedda toute proche (5 min)."], ["Midi", "Pique-nique simple, sieste a l'ombre."], ["Apres-midi", "Balade au village d'Isola Rossa : marina, tour espagnole, petites boutiques."], ["18h30", "Coucher de soleil sur le granit rouge, diner pizzeria face au port."]], "resto": {"name": "Ristorante Pizzeria Il Sagittario", "addr": "Via al Mare, Isola Rossa", "type": "Poisson + pizza", "prix": "Pizza 7-11 €", "note": "Proche mer, ambiance familiale. Fritto di pesce a partager."}, "cafe": "Bars du lungomare d'Isola Rossa, couchers de soleil 'brulants'.", "trajet": {"depuis": "Paduledda", "dist": "~4 km (A/R Marinedda)", "duree": "~5 min", "carburant": "~1 €"}, "access": "Tout est a proximite immediate, quasi pas de voiture. Plage la plus accessible + bourg plat.", "budget": [["Carburant", 1], ["Courses / midi", 20], ["Diner pizzeria (3 pers)", 40], ["Glaces / boissons", 12]], "total": 73}, "principe": {"jour": "J2 — Vendredi 24 juillet 2026", "plan": [["Matin", "Cap sur la Costa Smeralda (~1h20). Capriccioli : crique de sable entre rochers roses, eau emeraude, services et acces plutot faciles. Vue sur la celebre Spiaggia del Principe juste a cote."], ["Midi", "Pique-nique / snack de plage (les restos de la Costa Smeralda sont chers : on garde le budget pour le plaisir des yeux)."], ["Apres-midi", "Baignade dans une eau translucide. Pauses a l'ombre pour le fils."], ["17h30", "Tour a Porto Cervo : marina de yachts, vitrines, petit cafe, retour."]], "resto": {"name": "Pizzeria / trattoria a Arzachena (sur le retour)", "addr": "Arzachena", "type": "Pizza + poisson", "prix": "~12-16 €/plat", "note": "Eviter de diner sur la Costa Smeralda (tarifs eleves). Arzachena = bien meilleur rapport qualite/prix."}, "cafe": "Cafe / boisson fraiche sur la marina de Porto Cervo.", "trajet": {"depuis": "Paduledda", "dist": "~75 km (aller)", "duree": "~1h20", "carburant": "~18 €"}, "access": "Capriccioli est plus accessible que Spiaggia del Principe (courte marche). Grand parking. Plage tres prisee : arriver le matin.", "budget": [["Carburant", 18], ["Pique-nique / snack plage", 25], ["Cafe Porto Cervo", 15], ["Diner Arzachena (3 pers)", 42]], "total": 100}, "vignola": {"jour": "J3 — Samedi 25 juillet 2026", "plan": [["Matin", "Plage proche : Vignola Mare (~35 min). Baie protegee en croissant, sable blanc, eau peu profonde, structures accessibles, grand parking."], ["Midi", "Snack de plage (pizza/panini) ou pique-nique a l'ombre."], ["Apres-midi", "Baignade tranquille et chateaux de sable. Rythme cool."], ["Soir", "Diner maison (pates ou poisson) pour souffler."]], "resto": {"name": "Snack de plage a Vignola + diner maison", "addr": "Vignola Mare, Aglientu", "type": "Pizza / pates / poisson", "prix": "Courses ~20-25 €", "note": "Journee 'maison' pour le rythme et le budget."}, "cafe": "Pause cafe avec vue sur la baie de Vignola.", "trajet": {"depuis": "Paduledda", "dist": "~28 km (aller)", "duree": "~35 min", "carburant": "~7 €"}, "access": "Vignola : structures accessibles signalees, grand parking, acces sans denivele. Tres facile.", "budget": [["Carburant", 7], ["Snack plage midi", 22], ["Courses diner maison", 24], ["Cafe vue baie", 10]], "total": 63}, "maddalena": {"jour": "J4 — Dimanche 26 juillet 2026", "plan": [["08h45", "Route vers le port de Palau (~1h). Grand parking gratuit pres de l'embarcadere."], ["10h00", "Embarquement sur une grande MOTONAVE (pont stable, la plus adaptee a un ado qui se fatigue). Arrets baignade vers Spargi, Budelli (Spiaggia Rosa), Santa Maria."], ["13h00", "Dejeuner a bord (option) ou panier-repas. Baignades dans des eaux transparentes."], ["16h30", "Retour au port, temps libre a Palau, route maison."], ["20h30", "Diner leger a la maison."]], "resto": {"name": "Dejeuner a bord (option) + diner maison", "addr": "Port de Palau / Airbnb", "type": "Menu bateau (poisson/pates) ou panier-repas", "prix": "Repas bord ~15-20 €/pers (option)", "note": "Demander un menu sans charcuterie, ou panier-repas maison (economique)."}, "cafe": "Glace sur le vieux port de Palau avant de rentrer.", "trajet": {"depuis": "Paduledda", "dist": "~48 km (aller)", "duree": "~1h", "carburant": "~11 €"}, "access": "Choisir une GRANDE motonave (passerelle, ponts plats) et PREVENIR a la reservation pour l'embarquement. Eviter les petits gozzi/zodiacs. Fauteuil pliant range a bord.", "budget": [["Carburant", 11], ["Bateau (3 pers, ~30 €/ad)", 80], ["Taxe parc + dejeuner option", 35], ["Glaces Palau", 10]], "total": 136}, "pelosa": {"jour": "J5 — Lundi 27 juillet 2026", "plan": [["08h30", "Depart tot pour La Pelosa (~1h30). Acces a numero ferme : RESERVER en ligne + petite contribution (~3,50 €/pers)."], ["10h30", "Baignade dans une eau turquoise tres peu profonde, vue sur la tour aragonaise et l'ile de l'Asinara."], ["13h00", "Pique-nique a l'ombre, sieste."], ["Apres-midi", "Derniere baignade, retour. Diner d'etape vers Santa Teresa ou Isola Rossa."]], "resto": {"name": "Pizzeria sur le retour (Santa Teresa / Isola Rossa)", "addr": "Santa Teresa Gallura ou Isola Rossa", "type": "Pizza + poisson", "prix": "Pizza 7-12 €", "note": "Diner simple apres une grosse journee plage."}, "cafe": "Boisson fraiche a Stintino avant le retour.", "trajet": {"depuis": "Paduledda", "dist": "~62 km (aller)", "duree": "~1h30", "carburant": "~15 €"}, "access": "La Pelosa declaree accessible (passerelles, zones amenagees) MAIS acces contingente : RESERVATION + contribution obligatoires. Arriver tot.", "budget": [["Carburant", 15], ["Contribution plage (3 pers)", 11], ["Pique-nique", 20], ["Diner (3 pers)", 40], ["Glaces", 9]], "total": 95}, "portopollo": {"jour": "J7 — Mercredi 29 juillet 2026", "plan": [["Matin", "Porto Pollo / Porto Puddu (Palau, ~1h). Deux plages en eventail autour d'un tombolo : eau cristalline et tres peu profonde, baignade sans danger."], ["Midi", "Pique-nique a l'ombre + baignade. Spot de kite/windsurf : joli a regarder."], ["Apres-midi", "Farniente, eau chaude et limpide."], ["20h00", "Diner terrasse sur mer."]], "resto": {"name": "Coccodrillus Pizza-Restaurant", "addr": "Trinita d'Agultu", "type": "Pizzeria + poisson frais", "prix": "Pizza 7-11 €, plats 12-20 €", "note": "Terrasse face a la mer, bon rapport qualite/prix."}, "cafe": "Glace / boisson sur le vieux port de Palau.", "trajet": {"depuis": "Paduledda", "dist": "~48 km (aller)", "duree": "~1h", "carburant": "~11 €"}, "access": "Porto Pollo : 'servizi adatti a diversamente abili' indiques, grand parking, eau plate et peu profonde = tres rassurant.", "budget": [["Carburant", 11], ["Pique-nique", 16], ["Diner (3 pers)", 46], ["Glaces / boissons", 10]], "total": 83}, "renabianca": {"jour": "J8 — Jeudi 30 juillet 2026", "plan": [["Matin", "Santa Teresa Gallura (~50 min). JEUDI = marche (Piazza Bruno Modesto) : produits locaux, ambiance."], ["Midi", "Plage de Rena Bianca, en plein centre : passerelles, parking PMR, sedia JOB. Acces a numero ferme : RESERVER sur ilovesantateresa.it (billet gratuit PMR)."], ["17h00", "Capo Testa : rochers de granit sculptes par le vent, criques d'eau limpide (Cala Spinosa)."], ["19h30", "Coucher de soleil + diner a Santa Teresa."]], "resto": {"name": "Ristorante Pizzeria Azzurra", "addr": "Via del Porto 19, Santa Teresa Gallura", "type": "Poisson sarde + pizza four a bois", "prix": "Pizza 7-12 €, plats 14-22 €", "note": "Pres du port. Option eco : Pappa e Ciccia (Via Mazzini 3)."}, "cafe": "Martini Beach (Capo Testa) ou Le Terrazze sulla Baia : couchers de soleil sur les rochers geants.", "trajet": {"depuis": "Paduledda", "dist": "~40 km (aller)", "duree": "~50 min", "carburant": "~10 €"}, "access": "Rena Bianca : passerelles, WC accessibles, sedia JOB, parking PMR (reserver le creneau). Capo Testa : prudence sur le rocheux.", "budget": [["Carburant", 10], ["Marche (produits locaux)", 15], ["Dejeuner leger", 20], ["Diner (3 pers)", 46], ["Cafe coucher de soleil", 12]], "total": 103}, "brandinchi": {"jour": "J9 — Vendredi 31 juillet 2026", "plan": [["08h15", "Depart tot pour Cala Brandinchi (~1h45), surnommee 'Petit Tahiti' : eau translucide peu profonde, pinede. Acces payant/contingente l'ete : reserver sur le site de San Teodoro."], ["10h30", "Baignade dans une eau a peine plus profonde que la cheville sur des dizaines de metres - ideal pour le fils."], ["13h00", "Pique-nique a l'ombre des pins."], ["Apres-midi", "La voisine Lu Impostu si envie, puis retour."]], "resto": {"name": "Pizzeria / snack a San Teodoro", "addr": "San Teodoro", "type": "Pizza + poisson", "prix": "~10-15 €/pers", "note": "San Teodoro est tres touristique : choisir une pizzeria simple."}, "cafe": "Boisson fraiche au kiosque de la plage (pinede ombragee).", "trajet": {"depuis": "Paduledda", "dist": "~110 km (aller)", "duree": "~1h45", "carburant": "~26 €"}, "access": "Journee 'plus de 1h30' assumee car la plage vaut le coup. Plage plate, sable, parking + pinede. Acces contingente l'ete (ticket a verifier).", "budget": [["Carburant", 26], ["Ticket / parking plage", 6], ["Pique-nique", 20], ["Diner San Teodoro (3 pers)", 36], ["Glaces", 9]], "total": 97}, "lijunchi": {"jour": "J10 — Samedi 1 aout 2026", "plan": [["Matin", "Derniere journee au nord : Li Junchi a Badesi (~20 min). Longue plage doree, large, services et parking proches - facile et reposante."], ["Midi", "Pique-nique + grande baignade, espace pour marcher au bord de l'eau."], ["Apres-midi", "On profite, puis retour tot pour preparer les bagages (grand transfert demain)."], ["20h00", "Diner d'adieu au nord, terrasse sur mer."]], "resto": {"name": "La Vista Restaurant", "addr": "Santa Teresa Gallura ou Isola Rossa", "type": "Poisson, cuisine gallurese", "prix": "Plats 12-18 €", "note": "Vue panoramique, prix accessibles."}, "cafe": "Dernier apero sans alcool face au granit rouge d'Isola Rossa.", "trajet": {"depuis": "Paduledda", "dist": "~12 km (aller)", "duree": "~20 min", "carburant": "~3 €"}, "access": "Li Junchi : plage large, services et parking proches, terrain plat. Rentrer tot avant le grand trajet.", "budget": [["Carburant", 3], ["Pique-nique", 16], ["Diner d'adieu nord (3 pers)", 46], ["Glaces / boissons", 10]], "total": 75}, "poetto": {"jour": "J12 — Lundi 3 aout 2026", "plan": [["Matin", "Journee facile : le POETTO (5-15 min). Passerelles, fauteuil amphibie JOB, douches/WC accessibles, parking handicap, assistance formee."], ["Midi", "Dejeuner a un chiosco du front de mer, baignade en eau peu profonde."], ["Apres-midi", "Le fils peut entrer dans l'eau avec la sedia JOB. Navette gratuite handicap (AMICO BUS) possible."], ["Soir", "Promenade sur le lungomare, glace."]], "resto": {"name": "La Marinella Il Poetto", "addr": "Front de mer du Poetto", "type": "Resto + pizzeria + bar", "prix": "Pizza/plats ~10-15 €", "note": "Terrasse face mer. Poisson, fromage, thon."}, "cafe": "Plan B - Il Lido (Rotonda du Poetto) : apero sans alcool face a la mer.", "trajet": {"depuis": "Quartu", "dist": "~6 km (aller)", "duree": "~10-15 min", "carburant": "~2 €"}, "access": "LE meilleur choix accessibilite du sud : sedia JOB, passerelles, personnel forme, parking PMR, navette AMICO BUS gratuite (800 259745).", "budget": [["Carburant", 2], ["Dejeuner chiosco (3 pers)", 35], ["Transats/parasol", 15], ["Diner (3 pers)", 40], ["Glaces", 9]], "total": 101}, "portogiunco": {"jour": "J13 — Mardi 4 aout 2026", "plan": [["Matin", "Villasimius (~55 min). Spiaggia di Simius (rampes + fauteuil JOB signales) puis Porto Giunco, adossee a la lagune Notteri aux flamants."], ["Midi", "Snack/friteria de poisson pas chere ou pique-nique a l'ombre."], ["Apres-midi", "Baignade dans une eau turquoise translucide, pauses regulieres."], ["18h00", "Tour au port-marina de Villasimius, diner."]], "resto": {"name": "La Boutique del Pesce - Stella Marina", "addr": "Villasimius (centre)", "type": "Poissonnerie + friteria", "prix": "~10-15 €/pers", "note": "Poisson frit frais, economique. Vue marina : La Vela (port)."}, "cafe": "Bars/lidos de Porto Giunco : boisson fraiche face a la lagune.", "trajet": {"depuis": "Quartu", "dist": "~52 km (aller)", "duree": "~55 min", "carburant": "~12 €"}, "access": "Simius/Porto Giunco : rampes et fauteuil JOB signales (saisonnier, confirmer). Partir tot en aout (trafic + affluence).", "budget": [["Carburant", 12], ["Dejeuner friteria (3 pers)", 30], ["Boissons plage", 10], ["Diner port (3 pers)", 45], ["Glaces", 9]], "total": 106}, "maripintau": {"jour": "J15 — Jeudi 6 aout 2026", "plan": [["Matin", "Journee proche : Mari Pintau (~20-25 min), la 'mer peinte', eau turquoise eclatante. Pour plus de facilite en fauteuil, la voisine Geremeas (sable) est ideale."], ["Midi", "Pique-nique + grande baignade."], ["Apres-midi", "Repos a l'ombre, pas de longue route."], ["Soir", "Diner detente sur le Poetto en rentrant."]], "resto": {"name": "Antica Cagliari - Lungomare e Terrazza", "addr": "Front de mer du Poetto", "type": "Poisson / pates / pizza", "prix": "~12-16 €/plat", "note": "Terrasse vue mer. Spaghetti aux palourdes, poisson."}, "cafe": "Chiosco du Poetto pour une glace au retour.", "trajet": {"depuis": "Quartu", "dist": "~15 km (aller)", "duree": "~25 min", "carburant": "~4 €"}, "access": "Mari Pintau = galets + court sentier (moins accessible). Alternative facile : Geremeas (sable, plat).", "budget": [["Carburant", 4], ["Pique-nique", 16], ["Boissons plage", 10], ["Diner Poetto (3 pers)", 44], ["Glaces", 9]], "total": 83}, "geremeas": {"jour": "J15 — Jeudi 6 aout 2026", "plan": [["Matin", "Journee proche : Mari Pintau (~20-25 min), la 'mer peinte', eau turquoise eclatante. Pour plus de facilite en fauteuil, la voisine Geremeas (sable) est ideale."], ["Midi", "Pique-nique + grande baignade."], ["Apres-midi", "Repos a l'ombre, pas de longue route."], ["Soir", "Diner detente sur le Poetto en rentrant."]], "resto": {"name": "Antica Cagliari - Lungomare e Terrazza", "addr": "Front de mer du Poetto", "type": "Poisson / pates / pizza", "prix": "~12-16 €/plat", "note": "Terrasse vue mer. Spaghetti aux palourdes, poisson."}, "cafe": "Chiosco du Poetto pour une glace au retour.", "trajet": {"depuis": "Quartu", "dist": "~15 km (aller)", "duree": "~25 min", "carburant": "~4 €"}, "access": "Mari Pintau = galets + court sentier (moins accessible). Alternative facile : Geremeas (sable, plat).", "budget": [["Carburant", 4], ["Pique-nique", 16], ["Boissons plage", 10], ["Diner Poetto (3 pers)", 44], ["Glaces", 9]], "total": 83}, "calapira": {"jour": "J16 — Vendredi 7 aout 2026", "plan": [["Matin", "Route vers Cala Pira / Costa Rei (~1h). Cala Pira : crique doree intime adossee a une pinede et une tour, eau cristalline."], ["Midi", "Snack / pique-nique a l'ombre des pins."], ["Apres-midi", "Costa Rei : 9 km de sable blanc et mer emeraude. Cala Sinzias voisine = passerelle accessible."], ["19h30", "Retour, diner pizzeria a Quartu/Poetto."]], "resto": {"name": "L'Ottagono - Ristorante al Poetto", "addr": "Lido Ottagono, Poetto", "type": "Mediterraneen / poisson", "prix": "~13-18 €/plat", "note": "Terrasse face mer. Option eco : pizza a emporter + plage."}, "cafe": "Boisson fraiche les pieds dans le sable a Costa Rei.", "trajet": {"depuis": "Quartu", "dist": "~54 km (aller)", "duree": "~1h (+ trafic aout)", "carburant": "~13 €"}, "access": "Cala Pira : assez plat, pinede ombragee. Costa Rei : services + parking ample. Cala Sinzias : passerelle bois 'accessible'. Partir tot le vendredi.", "budget": [["Carburant", 13], ["Dejeuner plage (3 pers)", 30], ["Boissons", 10], ["Diner (3 pers)", 44], ["Glaces", 9]], "total": 106}, "nora": {"jour": "J17 — Samedi 8 aout 2026", "plan": [["Matin", "Samedi d'aout = on evite les plages bondees. Route vers Pula/Nora (~50 min). Baignade a la plage de Nora / Santo Spirito, juste a cote du site."], ["Midi", "Pique-nique ou dejeuner a Pula."], ["Apres-midi", "Visite du site de Nora (juin-oct 9h-20h ; plein 8 €, -18 ans 4,50 €, GRATUIT personne handicapee). Appeler avant : +39 329 671 5230."], ["19h00", "Diner a Pula, centre anime et agreable."]], "resto": {"name": "Trattoria / pizzeria du centre de Pula", "addr": "Centre de Pula", "type": "Poisson + pizza", "prix": "~10-16 €/plat", "note": "Centre pieton agreable le soir. Pizza/poisson, eviter la viande."}, "cafe": "Cafe sur la place de Pula en soiree.", "trajet": {"depuis": "Quartu", "dist": "~50 km (aller)", "duree": "~50 min", "carburant": "~12 €"}, "access": "Plage de Nora : services handicap signales. Site 'utilisable en fauteuil' mais sol ancien inegal - APPELER avant. Entree gratuite PMR.", "budget": [["Carburant", 12], ["Entrees Nora (2 ad + 1 gratuit)", 16], ["Dejeuner (3 pers)", 40], ["Boissons plage", 10], ["Glaces", 9]], "total": 87}, "sugiudeu": {"jour": "J18 — Dimanche 9 aout 2026", "plan": [["Matin", "Chia (~1h15) - ca vaut la route. Su Giudeu : sable blanc-ambre, dunes, lagune, petit ilot accessible a gue."], ["Midi", "Pique-nique a l'ombre des dunes/pinede + grande baignade en eau cristalline."], ["Apres-midi", "Cala Cipolla voisine, crique plus sauvage entre les genevriers."], ["19h30", "Retour tranquille, diner leger."]], "resto": {"name": "Kiosque de Chia (midi) + pizza a emporter (soir)", "addr": "Chia / Quartu", "type": "Pizza / pates / salade", "prix": "~10-12 €/pers", "note": "Apres une longue journee, option simple."}, "cafe": "Boisson fraiche a Chia avec vue sur les dunes.", "trajet": {"depuis": "Quartu", "dist": "~63 km (aller)", "duree": "~1h15", "carburant": "~15 €"}, "access": "Su Giudeu : grand parking, acces 'accessible' (sable, prevoir l'aide). Cala Cipolla : plus sauvage (petit sentier). Partir tot.", "budget": [["Carburant", 15], ["Pique-nique / snack plage", 25], ["Boissons", 10], ["Diner pizza (3 pers)", 36], ["Glaces", 9]], "total": 95}, "tuerredda": {"jour": "J20 — Mardi 11 aout 2026", "plan": [["08h15", "Depart tot pour Tuerredda (~1h25). Sable blanc, petit ilot, eau couleur Caraibes. Tres prisee : arriver tot (parking contingente l'ete)."], ["10h30", "Baignade dans une eau turquoise peu profonde, possibilite de rejoindre l'ilot."], ["13h00", "Snack / pique-nique (kiosque sur place)."], ["Apres-midi", "Farniente, retour tranquille."]], "resto": {"name": "Kiosque de Tuerredda + diner a Quartu", "addr": "Tuerredda / Quartu", "type": "Snack plage + pizza/poisson le soir", "prix": "~10-15 €/pers", "note": "Diner simple au retour."}, "cafe": "Boisson fraiche au kiosque de la plage, face a l'ilot.", "trajet": {"depuis": "Quartu", "dist": "~75 km (aller)", "duree": "~1h25", "carburant": "~18 €"}, "access": "Parking (payant) puis acces a la plage ; location transats/parasol sur place. Plage tres frequentee -> arriver tot.", "budget": [["Carburant", 18], ["Parking", 10], ["Pique-nique / snack", 25], ["Diner (3 pers)", 36], ["Glaces", 9]], "total": 98}, "molentis": {"jour": "J21 — Mercredi 12 aout 2026", "plan": [["Matin", "MERCREDI = marche de Quartu (matin) : produits locaux, courses pour le pique-nique. Puis route Villasimius (~1h)."], ["Midi", "Punta Molentis (double crique spectaculaire, quota d'acces, arriver tot) ou Cala Caterina, plus abritee."], ["Apres-midi", "Baignade en eau turquoise, pauses regulieres."], ["19h30", "Retour, diner."]], "resto": {"name": "La Vela", "addr": "Petit port de Villasimius", "type": "Poisson, vue marina", "prix": "~15-22 €/plat", "note": "Vue marina. Ou Spiaggia del Riso (snack + plage facile)."}, "cafe": "Apero sans alcool face au port de Villasimius.", "trajet": {"depuis": "Quartu", "dist": "~58 km (aller)", "duree": "~1h", "carburant": "~14 €"}, "access": "Punta Molentis : ~200 m de marche + quota -> si trop dur, Cala Caterina ou Spiaggia del Riso. Marche = plat. Partir tot.", "budget": [["Carburant", 14], ["Marche (produits)", 15], ["Pique-nique", 18], ["Diner (3 pers)", 45], ["Glaces", 9]], "total": 101}, "solanas": {"jour": "J22 — Jeudi 13 aout 2026", "plan": [["Matin", "Derniere vraie journee plage : Solanas (~35 min). Lido Vanity Beach : parking handicap a ~50 m, passerelles, fauteuil JOB, WC accessible, transat/parasol gratuits PMR."], ["Midi", "Dejeuner au lido ou pique-nique, baignade."], ["Apres-midi", "Le fils peut entrer dans l'eau avec le fauteuil JOB. On savoure."], ["20h00", "Diner d'adieu a la Sardaigne, face a la mer."]], "resto": {"name": "Arke (Quartu) ou pizzeria de quartier", "addr": "Quartu Sant'Elena", "type": "Poisson tres frais / pizza", "prix": "~15-22 €/plat (ou pizza ~10 €)", "note": "Diner d'adieu. Option eco : pizzeria de quartier."}, "cafe": "Boisson au lido de Solanas face a la baie.", "trajet": {"depuis": "Quartu", "dist": "~33 km (aller)", "duree": "~35 min", "carburant": "~8 €"}, "access": "Solanas / Vanity Beach : l'un des lidos les MIEUX documentes pour l'accessibilite au sud (parking PMR, passerelles, JOB, WC).", "budget": [["Carburant", 8], ["Dejeuner lido / pique-nique", 28], ["Diner d'adieu (3 pers)", 46], ["Glaces", 9]], "total": 91}, "pittulongu": {"jour": "J23 — Vendredi 14 aout 2026", "plan": [["08h00", "Petit-dej (inclus) tot + DERNIER bain rapide au Poetto, tout proche."], ["10h00", "Check-out. Route Quartu -> Olbia (~252 km, ~3h) par la SS131 (gratuite)."], ["12h30", "Pause dejeuner a mi-chemin."], ["15h30", "Zone Olbia : plein d'essence + restitution voiture (20-40 min)."], ["16h30", "Aeroport (~2h30 avant, files d'aout). Assistance PMR. 19h00 : decollage."]], "resto": {"name": "Dejeuner sur la route + en-cas aeroport", "addr": "SS131 / Aeroport d'Olbia", "type": "Restoroute / panini / pizza", "prix": "~10-15 €/pers", "note": "Repas simple. Garder des en-cas pour le fils."}, "cafe": "Dernier cafe italien a l'aeroport d'Olbia.", "trajet": {"depuis": "Quartu Sant'Elena", "dist": "~252 km (aller simple)", "duree": "~3h", "carburant": "~30 €"}, "access": "Demander l'ASSISTANCE PMR a l'aeroport (signaler a la compagnie 48h avant). Arriver 2h30 avant le vol (16h30).", "budget": [["Carburant (retour)", 30], ["Dejeuner route (3 pers)", 35], ["En-cas aeroport", 15]], "total": 80}};
+const COMPASS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+const deg2c=d=>COMPASS[Math.round(((d%360)/22.5))%16];
+let WKEY=localStorage.getItem('windy_key')||'gmEkHAp824g6AsWYZx97clqHYrsflbE1';
+let ORIGIN=SOUTH_ORIG,weatherOM={},weatherWY={},DATES=[],wyStatus='pending';
+let USER_POS=JSON.parse(localStorage.getItem('user_pos')||'null');
+function distKm(la1,lo1,la2,lo2){ const R=6371,toR=x=>x*Math.PI/180;
+  const dLa=toR(la2-la1),dLo=toR(lo2-lo1),a=Math.sin(dLa/2)**2+Math.cos(toR(la1))*Math.cos(toR(la2))*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a)); }
+function beachDist(b){ return USER_POS?distKm(USER_POS.lat,USER_POS.lon,b.lat,b.lon):null; }
+function requestGeo(){
+  const gs=document.getElementById('geoStatus');
+  if(!navigator.geolocation){ gs.textContent='📍 Géolocalisation non supportée par ce navigateur'; return; }
+  gs.textContent='📍 Localisation en cours…';
+  navigator.geolocation.getCurrentPosition(
+    p=>{ USER_POS={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)};
+      localStorage.setItem('user_pos',JSON.stringify(USER_POS));
+      gs.innerHTML='📍 Position OK · tri : le plus calme puis le plus proche · <a href="#" onclick="clearGeo();return false;" style="color:var(--red);font-weight:700">désactiver</a>';
+      render(); },
+    e=>{ gs.textContent='📍 Position indisponible : '+((e&&e.message)||'refusée')+' — tri par calme uniquement'; },
+    {enableHighAccuracy:true,timeout:10000,maximumAge:300000}
+  );
+}
+function clearGeo(){ USER_POS=null; localStorage.removeItem('user_pos');
+  document.getElementById('geoStatus').textContent='📍 Position GPS désactivée · tri par calme'; render(); }
+let state={base:'auto',day:0,sort:'safe',acc:false,far:false,done:true};
+const done=JSON.parse(localStorage.getItem('plages_done')||'{}');
+
+function currentBase(){ if(state.base!=='auto')return state.base; if(USER_POS)return 'all'; return new Date()<new Date(2026,7,4)?'N':'S'; }
+function mapsUrl(b){ return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(ORIGIN)+'&destination='+encodeURIComponent(b.nom+', '+b.zone+', Sardegna')+'&travelmode=driving'; }
+function windyUrl(b){ return 'https://www.windy.com/?'+b.lat+','+b.lon+',11'; }
+function restoUrl(name,addr){ const q=encodeURIComponent(((name||'')+' '+(addr||'')+' Sardegna').replace(/\s+/g,' ').trim()); return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(ORIGIN)+'&destination='+q+'&travelmode=driving'; }
+function onshore(wd,f){ return Math.max(0,Math.cos((wd-f)*Math.PI/180)); }
+function now(){ return new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+
+function dayMetrics(h,mh,iso){
+  const ws=[],gs=[],ds=[];
+  h.time.forEach((t,k)=>{ if(t.slice(0,10)===iso){ const hr=+t.slice(11,13); if(hr>=10&&hr<=17){ ws.push(h.wind_speed_10m[k]);gs.push(h.wind_gusts_10m[k]);ds.push(h.wind_direction_10m[k]); }}});
+  if(!ws.length) return null;
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  let sx=0,sy=0; ds.forEach(d=>{sx+=Math.sin(d*Math.PI/180);sy+=Math.cos(d*Math.PI/180)});
+  let dir=(Math.atan2(sx,sy)*180/Math.PI+360)%360, wave=null;
+  if(mh&&mh.wave_height){ const wh=[]; mh.time.forEach((t,k)=>{ if(t.slice(0,10)===iso){const hr=+t.slice(11,13); if(hr>=10&&hr<=17&&mh.wave_height[k]!=null) wh.push(mh.wave_height[k]);}}); if(wh.length) wave=avg(wh); }
+  return {wind:Math.round(avg(ws)),gust:Math.round(Math.max(...gs)),dir:Math.round(dir),wave:wave!=null?Math.round(wave*10)/10:null};
+}
+async function pool(items,size,fn){ const res=new Array(items.length); let i=0;
+  async function w(){ while(i<items.length){ const idx=i++; try{res[idx]=await fn(items[idx],idx);}catch(e){res[idx]=null;} } }
+  await Promise.all(Array.from({length:Math.min(size,items.length)},w)); return res; }
+async function windyPoint(b,model,params){
+  const r=await fetch("https://api.windy.com/api/point-forecast/v2",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({lat:b.lat,lon:b.lon,model,parameters:params,levels:["surface"],key:WKEY})});
+  const j=await r.json(); if(j&&j.ts)return j; throw new Error(j&&j.message?j.message:"Windy error"); }
+function romeStamp(ts){ const d=new Date(ts); const date=d.toLocaleDateString('en-CA',{timeZone:'Europe/Rome'});
+  let hr=d.toLocaleString('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hour12:false}); if((''+hr).length<2)hr='0'+hr; return date+'T'+hr+':00'; }
+function windToHourly(j){ const o={time:[],wind_speed_10m:[],wind_gusts_10m:[],wind_direction_10m:[]};
+  const u=j['wind_u-surface']||[],v=j['wind_v-surface']||[],g=j['gust-surface']||[];
+  (j.ts||[]).forEach((ts,k)=>{ o.time.push(romeStamp(ts)); o.wind_speed_10m.push(Math.sqrt(u[k]*u[k]+v[k]*v[k])*3.6);
+    o.wind_gusts_10m.push((g[k]!=null?g[k]:0)*3.6); o.wind_direction_10m.push((180+Math.atan2(u[k],v[k])*180/Math.PI+360)%360); }); return o; }
+function wavesToHourly(j){ const o={time:[],wave_height:[]}; const w=j['waves_height-surface']||j['waves-surface']||[];
+  (j.ts||[]).forEach((ts,k)=>{ o.time.push(romeStamp(ts)); o.wave_height.push(w[k]!=null?w[k]:null); }); return o; }
+
+function scoreBeach(b,di,srcStore){ const arr=srcStore[b.id]; const w=arr&&arr[di]; if(!w)return{calm:null};
+  let ons=onshore(w.dir,b.facing); if(b.doubleface)ons*=0.3;
+  let calm=w.wind*ons*1.0+w.wind*0.25+w.gust*0.12+(w.wave!=null?w.wave*35:w.wind*0.15);
+  if(b.boat) calm=w.wind*0.5+w.gust*0.15+(w.wave!=null?w.wave*45:0);
+  if(state.acc&&b.acc==='difficile') calm+=100; return {calm,...w}; }
+function label(c){ if(c==null)return{t:'—',c:'b-grey'}; if(c<11)return{t:'calme',c:'b-green'}; if(c<24)return{t:'modérée',c:'b-amber'}; return{t:'agitée',c:'b-red'}; }
+function cat(c){ return c==null?null:(c<11?0:(c<24?1:2)); }
+
+async function fetchOM(){
+  const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
+  const fu='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&timezone=Europe%2FRome&forecast_days=3';
+  const mu='https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&hourly=wave_height&timezone=Europe%2FRome&forecast_days=3';
+  const [fr,mr]=await Promise.all([fetch(fu),fetch(mu).catch(()=>null)]);
+  const fj=await fr.json(); const fa=Array.isArray(fj)?fj:[fj];
+  let ma=null; if(mr&&mr.ok){const mj=await mr.json(); ma=Array.isArray(mj)?mj:[mj];}
+  const allDates=[...new Set(fa[0].hourly.time.map(t=>t.slice(0,10)))].slice(0,3);
+  DATES=allDates.map(iso=>({iso,label:new Date(iso+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}));
+  weatherOM={}; BEACHES.forEach((b,i)=>{ const h=fa[i].hourly; const mh=(ma&&ma[i])?ma[i].hourly:null; weatherOM[b.id]=allDates.map(iso=>dayMetrics(h,mh,iso)); });
+}
+async function fetchWY(){
+  const inclWave=document.getElementById('fWave').checked;
+  const winds=await pool(BEACHES,5,b=>windyPoint(b,'iconEu',['wind','windGust']).catch(()=>null));
+  let waves=null; if(inclWave) waves=await pool(BEACHES,5,b=>windyPoint(b,'gfsWave',['waves']).catch(()=>null));
+  if(winds.every(x=>!x)){ wyStatus='error'; return; }
+  const dates=DATES.map(d=>d.iso); weatherWY={};
+  BEACHES.forEach((b,i)=>{ if(!winds[i]){weatherWY[b.id]=dates.map(()=>null);return;}
+    const h=windToHourly(winds[i]); const mh=(waves&&waves[i])?wavesToHourly(waves[i]):null; weatherWY[b.id]=dates.map(iso=>dayMetrics(h,mh,iso)); });
+  wyStatus='ok';
+}
+function updateDayBtns(){ const b=document.querySelectorAll('#daySeg button'); if(DATES.length)b.forEach((btn,k)=>{if(DATES[k])btn.textContent=k===0?'Auj.':DATES[k].label;}); }
+async function fetchWeather(){
+  const st=document.getElementById('status'),banner=document.getElementById('banner'); banner.style.display='none'; wyStatus='pending';
+  st.innerHTML='<span class="spin"></span>Open-Meteo…';
+  try{ await fetchOM(); localStorage.setItem('cache_om',JSON.stringify({t:Date.now(),w:weatherOM,d:DATES})); }
+  catch(e){ const c=JSON.parse(localStorage.getItem('cache_om')||'null'); if(c){weatherOM=c.w;DATES=c.d||[];} }
+  updateDayBtns(); render();
+  st.innerHTML='<span class="spin"></span>Open-Meteo OK · Windy'+(document.getElementById('fWave').checked?' (vent+houle)':' (vent)')+'…';
+  try{ await fetchWY();
+    if(wyStatus==='error'){ banner.style.display='block'; banner.innerHTML="🔑 <b>Clé Windy refusée</b> — colle une clé « Point Forecast API » valide puis « Clé »."; st.textContent='Open-Meteo OK · Windy indisponible · '+now(); }
+    else { localStorage.setItem('cache_wy',JSON.stringify({t:Date.now(),w:weatherWY})); st.textContent='Open-Meteo + Windy · maj '+now(); }
+  }catch(e){ const c=JSON.parse(localStorage.getItem('cache_wy')||'null'); if(c){weatherWY=c.w;wyStatus='ok';} st.textContent='Open-Meteo OK · Windy : '+(''+(e&&e.message||e)); }
+  render();
+}
+
+function render(){
+  const base=currentBase();
+  document.getElementById('baseLabel').textContent=USER_POS?'📍 Autour de vous (GPS)':(base==='N'?"📍 Base Nord — Paduledda (≤3/8)":(base==='S'?"📍 Base Sud — Quartu (≥4/8)":'📍 Toutes zones'));
+  ORIGIN=USER_POS?(USER_POS.lat+','+USER_POS.lon):(base==='N'?NORTH_ORIG:SOUTH_ORIG);
+  const tri={safe:"prudent (les 2 d'accord)",om:'Open-Meteo',wy:'Windy'}[state.sort]+(USER_POS?' → puis le plus proche 📍':'');
+  document.getElementById('rankfor').textContent=DATES[state.day]?('🌊 '+(state.day===0?"Aujourd'hui":DATES[state.day].label)+' · tri : '+tri):'';
+  let list=BEACHES.filter(b=>base==='all'?true:b.base===base);
+  if(state.acc) list=list.filter(b=>b.acc!=='difficile'&&!b.boat);
+  if(state.far) list=list.filter(b=>b.elo!=='loin');
+  if(state.done) list=list.filter(b=>!done[b.id]);
+  const keyOf=b=>{ const o=scoreBeach(b,state.day,weatherOM).calm, w=scoreBeach(b,state.day,weatherWY).calm;
+    if(state.sort==='om') return o==null?1e9:o;
+    if(state.sort==='wy') return w==null?1e9:w;
+    if(o==null&&w==null) return 1e9; if(w==null) return o; if(o==null) return w; return Math.max(o,w); };
+  const catOf=c=>c==null?9:(c<11?0:(c<24?1:2));
+  list=list.map(b=>({b,k:keyOf(b),dist:beachDist(b)}));
+  if(USER_POS) list.sort((a,c)=> (catOf(a.k)-catOf(c.k)) || ((a.dist==null?1e9:a.dist)-(c.dist==null?1e9:c.dist)) || (a.k-c.k));
+  else list.sort((a,c)=>a.k-c.k);
+  const hero=document.getElementById('heroWrap'),rest=document.getElementById('list'),rt=document.getElementById('restTitle');
+  hero.innerHTML='';rest.innerHTML='';
+  if(!list.length){ hero.innerHTML='<div class="empty">Aucune plage ne correspond aux filtres.</div>'; rt.style.display='none'; return; }
+  hero.innerHTML='<div class="hero-title">🏆 Top du jour — '+(USER_POS?'les plus calmes &amp; proches':'les plus calmes')+'</div>';
+  list.forEach((it,idx)=>{ (idx<3?hero:rest).appendChild(buildCard(it.b,idx+1,idx<3)); });
+  rt.style.display=list.length>3?'block':'none';
+}
+
+function buildCard(b,rank,top){
+  const di=state.day, oS=scoreBeach(b,di,weatherOM), wS=scoreBeach(b,di,weatherWY);
+  const oL=label(oS.calm), wL=label(wS.calm), co=cat(oS.calm), cw=cat(wS.calm);
+  let cons; if(wyStatus==='pending') cons={t:'Windy…',c:'b-grey'};
+    else if(wyStatus==='error') cons={t:'Windy indispo',c:'b-grey'};
+    else if(co==null||cw==null) cons={t:'—',c:'b-grey'};
+    else { const df=Math.abs(co-cw); cons=df===0?{t:"✓ Sources d'accord",c:'b-green'}:(df===1?{t:'≈ Proche',c:'b-amber'}:{t:'⚠ Désaccord',c:'b-red'}); }
+  const accClass=b.acc==='facile'?'acc':(b.acc==='moyen'?'acc2':(b.acc==='bateau'?'':'acc3'));
+  const accTxt=b.acc==='facile'?'♿ Accès facile':(b.acc==='moyen'?'♿ Accès moyen':(b.acc==='bateau'?'⛵ Bateau':'⚠️ Peu accessible'));
+  const eloTxt=b.elo==='proche'?'🚗 Proche':(b.elo==='moyen'?'🚗 Moyen':'🚗 Longue route');
+  const isDone=!!done[b.id];
+  const dkm=beachDist(b);
+  const wd=x=>x.wind!=null?(x.wind+' km/h '+deg2c(x.dir)):'…';
+  const wv=x=>x.wave!=null?(x.wave+' m'):(x.wind!=null?'—':'…');
+  let fc=''; DATES.forEach((D,k)=>{ const so=cat(scoreBeach(b,k,weatherOM).calm), sw=cat(scoreBeach(b,k,weatherWY).calm);
+    const dot=c=>'<span class="dot '+(c==null?'b-grey':(c===0?'b-green':(c===1?'b-amber':'b-red')))+'"></span>';
+    fc+='<div class="fcd '+(k===di?'sel':'')+'"><div class="d">'+(k===0?'auj.':D.label.split(' ').slice(0,2).join(' '))+'</div><div class="dd">OM '+dot(so)+'</div><div class="dd">W '+dot(sw)+'</div></div>'; });
+  const P=(typeof PROG!=='undefined')?PROG[b.id]:null; let prog='';
+  const restoHref=P?restoUrl(P.resto.name,P.resto.addr):('https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(ORIGIN)+'&destination='+encodeURIComponent(b.resto+' '+b.zone+' Sardegna')+'&travelmode=driving');
+  if(P){ const plan=P.plan.map(x=>'<div class="pl"><span class="per">'+x[0]+'</span><span>'+x[1]+'</span></div>').join('');
+    const bud=P.budget.map(x=>x[0]+' : <b>'+x[1]+' €</b>').join(' · ');
+    prog='<details class="prog"><summary>📋 Programme complet — '+P.jour+'</summary>'
+      +'<div class="planbox">'+plan+'</div>'
+      +'<div class="pinfo">🍽️ <a class="rlink" href="'+restoUrl(P.resto.name,P.resto.addr)+'" target="_blank" rel="noopener"><b>'+P.resto.name+'</b> 🧭</a> — '+P.resto.addr+'<br>'+P.resto.type+' · <b>'+P.resto.prix+'</b><br><i>'+P.resto.note+'</i></div>'
+      +(P.cafe?'<div class="pinfo">☕ '+P.cafe+'</div>':'')
+      +'<div class="pinfo">🚗 '+P.trajet.depuis+' → '+P.trajet.dist+', '+P.trajet.duree+' · carburant '+P.trajet.carburant+' · péage 0 € · parking gratuit (carte PMR)</div>'
+      +'<div class="pinfo">♿ '+P.access+'</div>'
+      +'<div class="pinfo budget">💰 '+bud+' &nbsp;<span class="tot">Total ~'+P.total+' €</span></div></details>'; }
+  const card=document.createElement('div'); card.className='card'+(top?' top':'')+(isDone?' done':'');
+  card.innerHTML='<div class="rank">#'+rank+'</div><div class="cname">'+b.nom+'</div><div class="czone">'+b.zone+' · prévu '+b.jour+'</div>'
+    +'<div class="badges"><span class="bsrc '+oL.c+'">OM · '+oL.t+'</span><span class="bsrc '+wL.c+'">Windy · '+(wyStatus==='pending'?'…':(wyStatus==='error'?'indispo':wL.t))+'</span><span class="cons '+cons.c+'">'+cons.t+'</span></div>'
+    +'<div class="metrics"><span class="metric">💨 OM '+wd(oS)+' · W '+wd(wS)+'</span><span class="metric">🌊 OM '+wv(oS)+' · W '+wv(wS)+'</span></div>'
+    +'<div class="fc3">'+fc+'</div>'
+    +'<div class="chips"><span class="chip '+accClass+'">'+accTxt+'</span><span class="chip '+(b.elo==='loin'?'far':'')+'">'+eloTxt+'</span>'+(dkm!=null?'<span class="chip acc">📍 '+(dkm<10?dkm.toFixed(1):Math.round(dkm))+' km à vol d\'oiseau</span>':'')+'</div>'
+    +'<div class="note">'+b.note+'</div>'
+    +'<div class="resto">🍽️ <a class="rlink" href="'+restoHref+'" target="_blank" rel="noopener"><b>'+b.resto+'</b> 🧭</a></div>'
+    +prog
+    +'<div class="actions"><a class="btn map" href="'+mapsUrl(b)+'" target="_blank" rel="noopener">🧭 Itinéraire</a><a class="btn windy" href="'+windyUrl(b)+'" target="_blank" rel="noopener">Windy</a><button class="btn done '+(isDone?'is':'')+'" data-id="'+b.id+'">'+(isDone?'✓ Fait':'Marquer fait')+'</button></div>';
+  card.querySelector('.done').addEventListener('click',()=>{ if(done[b.id])delete done[b.id]; else done[b.id]=Date.now(); localStorage.setItem('plages_done',JSON.stringify(done)); render(); });
+  return card;
+}
+
+document.getElementById('baseSeg').addEventListener('click',e=>{ if(e.target.dataset.base){ state.base=e.target.dataset.base; [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===e.target)); render(); }});
+document.getElementById('daySeg').addEventListener('click',e=>{ if(e.target.dataset.day!==undefined&&e.target.dataset.day!==''){ state.day=+e.target.dataset.day; [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===e.target)); render(); }});
+document.getElementById('sortSeg').addEventListener('click',e=>{ if(e.target.dataset.sort){ state.sort=e.target.dataset.sort; [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===e.target)); render(); }});
+document.getElementById('fAcc').addEventListener('change',e=>{state.acc=e.target.checked;render()});
+document.getElementById('fFar').addEventListener('change',e=>{state.far=e.target.checked;render()});
+document.getElementById('fDone').addEventListener('change',e=>{state.done=e.target.checked;render()});
+document.getElementById('fWave').addEventListener('change',fetchWeather);
+document.getElementById('refresh').addEventListener('click',fetchWeather);
+document.getElementById('savekey').addEventListener('click',()=>{const v=document.getElementById('wkey').value.trim(); if(v){WKEY=v; localStorage.setItem('windy_key',v);} fetchWeather();});
+document.getElementById('wkey').value=WKEY;
+document.getElementById('geoBtn').addEventListener('click',requestGeo);
+if(USER_POS){ document.getElementById('geoStatus').innerHTML='📍 Position mémorisée · tri : le plus calme puis le plus proche · <a href="#" onclick="clearGeo();return false;" style="color:var(--red);font-weight:700">désactiver</a>'; }
+document.getElementById('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+fetchWeather();
+</script>
+</body>
+</html>
